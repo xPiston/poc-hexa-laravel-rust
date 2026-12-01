@@ -1,0 +1,38 @@
+[package]
+name = "poc-hexa-laravel-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name when renaming the package.
+[lib]
+name = "app"
+
+# L'hexagone. Le domaine et les use cases sont des crates a part, et c'est
+# VOLONTAIRE : la version Symfony fait respecter le sens des dependances avec
+# deptrac, la version Adonis avec dependency-cruiser, la version Quarkus avec
+# ArchUnit. Ici il n'y a pas d'outil : `crates/booking-domain/Cargo.toml` ne
+# depend pas de `laravel-rust`, donc un `use laravel::...` dans le domaine ne
+# compile pas. `cargo tree -p booking-domain` est la verification.
+[workspace]
+members = ["crates/booking-application", "crates/booking-domain"]
+
+[dependencies]
+async-trait = "0.1"
+booking-application = { path = "crates/booking-application" }
+booking-domain = { path = "crates/booking-domain" }
+laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs"] }
+mimalloc = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tracing = "0.1"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

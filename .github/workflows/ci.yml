@@ -1,0 +1,93 @@
+name: CI
+
+on:
+    push:
+        branches: [main, master, 0.x]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    rust:
+        name: Rust
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:18-alpine
+                env:
+                    POSTGRES_PASSWORD: password
+                    POSTGRES_DB: laravel
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            # Override .cargo/config.toml's shared local build-dir for rust-cache...
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: rustfmt, clippy
+
+            - name: Check formatting
+              run: cargo fmt --check --all
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - name: Lint
+              run: cargo clippy --workspace --all-targets -- -D warnings
+
+            # --workspace, parce que le domaine et les use cases sont des
+            # crates a part : un `cargo test` nu ne testerait que la coquille.
+            - name: Test
+              run: cargo test --workspace
+
+            # Le coeur de l'hexagone ne doit JAMAIS dependre du framework.
+            # C'est l'equivalent du `deptrac` de la version Symfony, en une
+            # ligne : on lit les NOMS des paquets (`awk '{print $1}'`), pas
+            # les chemins, qui contiennent eux-memes « laravel ».
+            - name: Le coeur ignore Laravel
+              run: |
+                  if cargo tree -p booking-domain -p booking-application \
+                      --prefix none --format '{p}' | awk '{print $1}' | grep -q '^laravel'; then
+                      echo "le coeur de l'hexagone a gagne une dependance au framework"
+                      exit 1
+                  fi
+
+    frontend:
+        name: Frontend
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Typecheck
+              run: npm run types:check
+
+            - name: Lint and format
+              run: npm run check
+
+            - name: Build assets
+              run: npm run build

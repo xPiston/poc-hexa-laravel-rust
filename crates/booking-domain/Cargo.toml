@@ -1,0 +1,26 @@
+[package]
+name = "booking-domain"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+description = "Domaine metier du POC : entites, value objects, services de domaine et ports. Aucune dependance au framework."
+
+[lib]
+name = "booking_domain"
+
+# Quatre dependances, et aucune n'est un framework :
+#   jiff        Rust n'a pas de type calendaire dans sa stdlib (c'est la seule
+#               raison ; laravel::time n'est qu'un re-export de ce meme crate,
+#               donc le domaine et l'adapter parlent le meme Timestamp sans
+#               que le domaine connaisse Laravel).
+#   uuid        la generation/validation d'identifiants.
+#   thiserror   l'equivalent d'ecrire Error() a la main en Go : une derive,
+#               zero code a l'execution.
+#   async-trait Rust ne sait pas encore appeler une `async fn` de trait a
+#               travers un `dyn Trait` ; les ports sont des `dyn`.
+[dependencies]
+async-trait = "0.1"
+jiff = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
