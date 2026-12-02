@@ -9,7 +9,7 @@ services:
             POSTGRES_USER: app
             POSTGRES_PASSWORD: secret
         ports:
-            - '5437:5432'
+            - '5438:5432'
         volumes:
             - db-data:/var/lib/postgresql/data
         healthcheck:
@@ -37,7 +37,7 @@ services:
             APP_NAME: Booking
             APP_ENV: local
             APP_DEBUG: 'true'
-            APP_URL: http://localhost:8092
+            APP_URL: http://localhost:8093
             # Une cle fraiche a chaque demarrage si vous n'en fournissez pas : rien
             # de secret n'est donc versionne. Posez APP_KEY dans un `.env` (ignore
             # par Git, et lu automatiquement par Compose) pour que les sessions
@@ -58,7 +58,7 @@ services:
                 app db:seed --force
                 exec app serve --host 0.0.0.0 --port 8080
         ports:
-            - '8092:8080'
+            - '8093:8080'
 
     # ---------------------------------------------------------------------------
     # scheduler : declenche `booking:expire-pending` toutes les cinq minutes

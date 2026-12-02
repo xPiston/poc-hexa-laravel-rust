@@ -14,9 +14,9 @@
 
 </div>
 
-Même projet que [la version Symfony](../poc-hexa-symfony), [la version
-Quarkus](../poc-hexa-quarkus), [la version Go](../poc-hexa-go) et [la version
-Adonis](../poc-hexa-adonis) — elles-mêmes portées depuis une [version
+Même projet que [la version Symfony](https://github.com/xPiston/poc-hexa-symfony), [la version
+Quarkus](https://github.com/xPiston/poc-hexa-quarkus), [la version Go](https://github.com/xPiston/poc-hexa-go) et [la version
+Adonis](https://github.com/xPiston/poc-hexa-adonis) — elles-mêmes portées depuis une [version
 Laravel](https://github.com/xPiston/poc-hexa-laravel) — mais sur [Laravel for
 Rust](https://laravel.com/rust), sorti en bêta le 1ᵉʳ décembre 2026.
 
@@ -80,8 +80,8 @@ docker compose up --build
 
 | Service | URL |
 | --- | --- |
-| Application | http://localhost:8092 |
-| PostgreSQL | `localhost:5437` |
+| Application | http://localhost:8093 |
+| PostgreSQL | `localhost:5438` |
 
 Comptes de démo (mot de passe `password`) : `alice@booking.test`,
 `bob@booking.test`, `carol@booking.test`.
@@ -136,7 +136,7 @@ Les variables utiles de `.env` (toutes documentées dans `.env.example`) :
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `APP_KEY` | générée au démarrage | Chiffrement des sessions ; à fixer pour les conserver entre deux redémarrages |
-| `DATABASE_URL` | `postgres://app:secret@127.0.0.1:5437/app` | Connexion PostgreSQL |
+| `DATABASE_URL` | `postgres://app:secret@127.0.0.1:5438/app` | Connexion PostgreSQL |
 | `MAIL_MAILER` | `log` | Pas de SMTP dans Laravel for Rust ; passer à `resend` pour un vrai envoi |
 | `SESSION_DRIVER` | `database` | Sessions persistées en base |
 | `INERTIA_SSR` | `false` | Active le rendu serveur Inertia |
